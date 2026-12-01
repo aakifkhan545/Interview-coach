@@ -1,0 +1,270 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile and target interview preferences.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "targetRole": {
+          "type": "string",
+          "enum": [
+            "Frontend Engineer",
+            "Backend Engineer",
+            "Full-Stack Engineer",
+            "Systems & Architecture",
+            "Data & ML Engineer",
+            "Behavioral (STAR)"
+          ]
+        },
+        "targetLevel": {
+          "type": "string",
+          "enum": ["Entry", "Mid-Level", "Senior"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "displayName", "targetRole", "targetLevel", "createdAt", "updatedAt"]
+    },
+    "InterviewSession": {
+      "title": "InterviewSession",
+      "description": "A mock technical interview session configured by a user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "roleTrack": {
+          "type": "string",
+          "enum": [
+            "Frontend Engineer",
+            "Backend Engineer",
+            "Full-Stack Engineer",
+            "Systems & Architecture",
+            "Data & ML Engineer",
+            "Behavioral (STAR)"
+          ]
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["Entry", "Mid-Level", "Senior"]
+        },
+        "focusMode": {
+          "type": "string",
+          "enum": ["Technical", "Coding", "System Design", "Behavioral"]
+        },
+        "customContext": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["in_progress", "completed"]
+        },
+        "questionCount": {
+          "type": "integer"
+        },
+        "answeredCount": {
+          "type": "integer"
+        },
+        "averageScore": {
+          "type": "number"
+        },
+        "totalDurationSec": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "roleTrack",
+        "difficulty",
+        "focusMode",
+        "customContext",
+        "status",
+        "questionCount",
+        "answeredCount",
+        "averageScore",
+        "totalDurationSec",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QuestionAttempt": {
+      "title": "QuestionAttempt",
+      "description": "An evaluated question attempt and optional follow-up exchange within an interview session.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "questionIndex": {
+          "type": "integer"
+        },
+        "questionTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "questionPrompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "hints": {
+          "type": "array"
+        },
+        "expectedConcepts": {
+          "type": "array"
+        },
+        "userAnswer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10000
+        },
+        "codeAnswer": {
+          "type": "string",
+          "maxLength": 15000
+        },
+        "durationSec": {
+          "type": "integer"
+        },
+        "overallScore": {
+          "type": "integer"
+        },
+        "rubric": {
+          "type": "object",
+          "properties": {
+            "technicalAccuracy": { "type": "integer" },
+            "clarityAndStructure": { "type": "integer" },
+            "depthAndEdgeCases": { "type": "integer" },
+            "communication": { "type": "integer" }
+          },
+          "required": [
+            "technicalAccuracy",
+            "clarityAndStructure",
+            "depthAndEdgeCases",
+            "communication"
+          ]
+        },
+        "strengths": {
+          "type": "array"
+        },
+        "gapsToAddress": {
+          "type": "array"
+        },
+        "idealApproachSummary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "followUpQuestion": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "followUpAnswer": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "followUpFeedback": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "followUpScore": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["evaluated", "follow_up_completed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "sessionId",
+        "questionIndex",
+        "questionTitle",
+        "questionPrompt",
+        "category",
+        "hints",
+        "expectedConcepts",
+        "userAnswer",
+        "codeAnswer",
+        "durationSec",
+        "overallScore",
+        "rubric",
+        "strengths",
+        "gapsToAddress",
+        "idealApproachSummary",
+        "followUpQuestion",
+        "followUpAnswer",
+        "followUpFeedback",
+        "followUpScore",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user profile and default interview track settings."
+    },
+    "/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/InterviewSession" },
+      "description": "Interview sessions owned by authenticated users."
+    },
+    "/sessions/{sessionId}/attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuestionAttempt" },
+      "description": "Evaluated question attempts belonging to a parent interview session."
+    }
+  }
+}

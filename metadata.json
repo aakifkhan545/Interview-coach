@@ -1,0 +1,6 @@
+{
+  "name": "PrepBench",
+  "description": "AI technical interview coach with live rubric scoring, follow-up rounds, and persistent progress analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

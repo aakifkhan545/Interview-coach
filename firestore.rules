@@ -1,0 +1,286 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidRoleTrack(role) {
+      return role in [
+        'Frontend Engineer',
+        'Backend Engineer',
+        'Full-Stack Engineer',
+        'Systems & Architecture',
+        'Data & ML Engineer',
+        'Behavioral (STAR)'
+      ];
+    }
+
+    function isValidDifficulty(level) {
+      return level in ['Entry', 'Mid-Level', 'Senior'];
+    }
+
+    function isValidFocusMode(mode) {
+      return mode in ['Technical', 'Coding', 'System Design', 'Behavioral'];
+    }
+
+    function isValidStringList(arr, maxItems, maxItemLen) {
+      return arr is list
+        && arr.size() <= maxItems
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= maxItemLen));
+    }
+
+    function isValidRubric(r) {
+      return r is map
+        && r.keys().hasAll(['technicalAccuracy', 'clarityAndStructure', 'depthAndEdgeCases', 'communication'])
+        && r.keys().hasOnly(['technicalAccuracy', 'clarityAndStructure', 'depthAndEdgeCases', 'communication'])
+        && r.technicalAccuracy is int && r.technicalAccuracy >= 0 && r.technicalAccuracy <= 100
+        && r.clarityAndStructure is int && r.clarityAndStructure >= 0 && r.clarityAndStructure <= 100
+        && r.depthAndEdgeCases is int && r.depthAndEdgeCases >= 0 && r.depthAndEdgeCases <= 100
+        && r.communication is int && r.communication >= 0 && r.communication <= 100;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['userId', 'displayName', 'targetRole', 'targetLevel', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'displayName', 'targetRole', 'targetLevel', 'createdAt', 'updatedAt'])
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && isValidRoleTrack(data.targetRole)
+        && isValidDifficulty(data.targetLevel)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInterviewSession(data) {
+      return data.keys().hasAll([
+          'userId',
+          'roleTrack',
+          'difficulty',
+          'focusMode',
+          'customContext',
+          'status',
+          'questionCount',
+          'answeredCount',
+          'averageScore',
+          'totalDurationSec',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'roleTrack',
+          'difficulty',
+          'focusMode',
+          'customContext',
+          'status',
+          'questionCount',
+          'answeredCount',
+          'averageScore',
+          'totalDurationSec',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && isValidRoleTrack(data.roleTrack)
+        && isValidDifficulty(data.difficulty)
+        && isValidFocusMode(data.focusMode)
+        && data.customContext is string && data.customContext.size() <= 500
+        && data.status in ['in_progress', 'completed']
+        && data.questionCount is int && data.questionCount >= 1 && data.questionCount <= 10
+        && data.answeredCount is int && data.answeredCount >= 0 && data.answeredCount <= data.questionCount
+        && (data.averageScore is int || data.averageScore is float)
+        && data.averageScore >= 0 && data.averageScore <= 100
+        && data.totalDurationSec is int && data.totalDurationSec >= 0 && data.totalDurationSec <= 86400
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidQuestionAttempt(data, sessionId) {
+      return data.keys().hasAll([
+          'userId',
+          'sessionId',
+          'questionIndex',
+          'questionTitle',
+          'questionPrompt',
+          'category',
+          'hints',
+          'expectedConcepts',
+          'userAnswer',
+          'codeAnswer',
+          'durationSec',
+          'overallScore',
+          'rubric',
+          'strengths',
+          'gapsToAddress',
+          'idealApproachSummary',
+          'followUpQuestion',
+          'followUpAnswer',
+          'followUpFeedback',
+          'followUpScore',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'sessionId',
+          'questionIndex',
+          'questionTitle',
+          'questionPrompt',
+          'category',
+          'hints',
+          'expectedConcepts',
+          'userAnswer',
+          'codeAnswer',
+          'durationSec',
+          'overallScore',
+          'rubric',
+          'strengths',
+          'gapsToAddress',
+          'idealApproachSummary',
+          'followUpQuestion',
+          'followUpAnswer',
+          'followUpFeedback',
+          'followUpScore',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && isValidId(data.sessionId)
+        && data.sessionId == sessionId
+        && data.questionIndex is int && data.questionIndex >= 0 && data.questionIndex <= 20
+        && data.questionTitle is string && data.questionTitle.size() >= 1 && data.questionTitle.size() <= 200
+        && data.questionPrompt is string && data.questionPrompt.size() >= 1 && data.questionPrompt.size() <= 3000
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
+        && isValidStringList(data.hints, 5, 400)
+        && isValidStringList(data.expectedConcepts, 10, 200)
+        && data.userAnswer is string && data.userAnswer.size() >= 1 && data.userAnswer.size() <= 10000
+        && data.codeAnswer is string && data.codeAnswer.size() <= 15000
+        && data.durationSec is int && data.durationSec >= 0 && data.durationSec <= 7200
+        && data.overallScore is int && data.overallScore >= 0 && data.overallScore <= 100
+        && isValidRubric(data.rubric)
+        && isValidStringList(data.strengths, 6, 500)
+        && isValidStringList(data.gapsToAddress, 6, 500)
+        && data.idealApproachSummary is string && data.idealApproachSummary.size() >= 1 && data.idealApproachSummary.size() <= 4000
+        && data.followUpQuestion is string && data.followUpQuestion.size() <= 1500
+        && data.followUpAnswer is string && data.followUpAnswer.size() <= 8000
+        && data.followUpFeedback is string && data.followUpFeedback.size() <= 3000
+        && data.followUpScore is int && data.followUpScore >= 0 && data.followUpScore <= 100
+        && data.status in ['evaluated', 'follow_up_completed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'targetRole', 'targetLevel', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /sessions/{sessionId} {
+      allow get: if isValidId(sessionId) && isSignedIn() && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isValidId(sessionId)
+        && isSignedIn()
+        && isValidInterviewSession(incoming())
+        && incoming().status == 'in_progress'
+        && incoming().answeredCount == 0
+        && incoming().averageScore == 0
+        && incoming().totalDurationSec == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(sessionId)
+        && isSignedIn()
+        && isValidInterviewSession(incoming())
+        && existing().userId == request.auth.uid
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && existing().status == 'in_progress'
+        && (
+          (incoming().status == 'in_progress'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['answeredCount', 'averageScore', 'totalDurationSec', 'updatedAt']))
+          || (incoming().status == 'completed'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'answeredCount', 'averageScore', 'totalDurationSec', 'updatedAt']))
+        );
+      allow delete: if isValidId(sessionId) && isSignedIn() && existing().userId == request.auth.uid;
+
+      match /attempts/{attemptId} {
+        allow get: if isValidId(sessionId)
+          && isValidId(attemptId)
+          && isSignedIn()
+          && existing().userId == request.auth.uid
+          && get(/databases/$(database)/documents/sessions/$(sessionId)).data.userId == request.auth.uid;
+        allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+        allow create: if isValidId(sessionId)
+          && isValidId(attemptId)
+          && isSignedIn()
+          && isValidQuestionAttempt(incoming(), sessionId)
+          && incoming().status == 'evaluated'
+          && incoming().followUpAnswer == ''
+          && incoming().followUpFeedback == ''
+          && incoming().followUpScore == 0
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/sessions/$(sessionId))
+          && get(/databases/$(database)/documents/sessions/$(sessionId)).data.userId == request.auth.uid;
+        allow update: if isValidId(sessionId)
+          && isValidId(attemptId)
+          && isSignedIn()
+          && isValidQuestionAttempt(incoming(), sessionId)
+          && existing().userId == request.auth.uid
+          && incoming().userId == existing().userId
+          && incoming().sessionId == existing().sessionId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && existing().status == 'evaluated'
+          && incoming().status == 'follow_up_completed'
+          && incoming().followUpAnswer.size() >= 1
+          && incoming().diff(existing()).affectedKeys().hasOnly(['followUpAnswer', 'followUpFeedback', 'followUpScore', 'status', 'updatedAt'])
+          && get(/databases/$(database)/documents/sessions/$(sessionId)).data.userId == request.auth.uid;
+        allow delete: if isValidId(sessionId)
+          && isValidId(attemptId)
+          && isSignedIn()
+          && existing().userId == request.auth.uid
+          && get(/databases/$(database)/documents/sessions/$(sessionId)).data.userId == request.auth.uid;
+      }
+    }
+  }
+}
